@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>NRCC Money Game</title>
+
+<style>
+  :root{
+    --green:#0a3d2e;
+    --bg:#f4f6f8;
+    --card:#ffffff;
+    --text:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --skin:#d4edda;
+    --btn:#0a3d2e;
+    --btn2:#1f2937;
+    --warn:#fff7ed;
+    --warnLine:#fed7aa;
+    --chip:#f1f5f9;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    font-family:-apple-system, BlinkMacSystemFont, sans-serif;
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+  }
+  header{
+    background:var(--green);
+    color:#fff;
+    padding:14px;
+    text-align:center;
+    font-weight:900;
+    font-size:17px;
+    letter-spacing:.2px;
+  }
+
+  .container{ padding:12px; padding-bottom:212px; }
+
+  .card{
+    background:var(--card);
+    padding:12px;
+    margin-bottom:12px;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+    border:1px solid rgba(226,232,240,0.8);
+  }
+
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .topbar .title{ font-weight:900; font-size:16px; }
+
+  .pill{
+    background:#eef2ff;
+    color:#3730a3;
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:800;
+  }
+  .pill.green{ background:#ecfdf5; color:#065f46; }
+
+  input{
+    padding:10px;
+    font-size:16px;
+    width:100%;
+    margin:8px 0;
+    border:1px solid var(--line);
+    border-radius:10px;
+    outline:none;
+    background:#fff;
+  }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+  .row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-top:8px;
+  }
+
+  button{
+    border:none;
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:18px;
+    font-weight:900;
+    color:#fff;
+    background:var(--btn);
+    cursor:pointer;
+    touch-action:manipulation;
+  }
+  button.secondary{ background:var(--btn2); }
+  button.ghost{
+    background:#fff;
+    color:var(--btn2);
+    border:1px solid var(--line);
+  }
+  button.small{
+    padding:10px 12px;
+    font-size:16px;
+    border-radius:12px;
+    min-width:44px;
+  }
+  button.tinyBtn{
+    padding:8px 10px;
+    font-size:14px;
+    border-radius:12px;
+  }
+  button:active{ transform:scale(0.99); }
+
+  .tiny{
+    font-size:12px;
+    color:var(--muted);
+    font-weight:800;
+    margin-top:6px;
+    line-height:1.25;
+  }
+
+  .divider{ height:1px; background:var(--line); margin:10px 0; }
+
+  .navBar{
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:134px;
+    background:rgba(244,246,248,0.92);
+    backdrop-filter: blur(8px);
+    padding:10px 12px;
+    border-top:1px solid var(--line);
+  }
+  .navInner{ display:flex; gap:10px; }
+  .navInner button{ flex:1; }
+
+  .matchBar{
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:66px;
+    background:#fff;
+    padding:10px 12px;
+    border-top:1px solid var(--line);
+  }
+  .matchBar .line1{ font-size:12px; color:var(--muted); font-weight:900; margin-bottom:6px; }
+  .matchBar .line2{
+    font-size:13px;
+    font-weight:900;
+    display:flex;
+    gap:10px;
+    overflow:auto;
+    white-space:nowrap;
+  }
+  .matchChip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 10px;
+    border-radius:999px;
+    background:#f8fafc;
+    border:1px solid var(--line);
+  }
+
+  .footer{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    background:#fff;
+    padding:10px 12px;
+    border-top:1px solid var(--line);
+  }
+  .footer .line1{ font-size:12px; color:var(--muted); font-weight:900; margin-bottom:6px; }
+  .footer .totals{
+    display:flex;
+    gap:10px;
+    overflow:auto;
+    white-space:nowrap;
+    font-size:13px;
+    font-weight:900;
+  }
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 10px;
+    border-radius:999px;
+    background:var(--chip);
+    border:1px solid var(--line);
+  }
+
+  .summaryTable{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0;
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:12px;
+  }
+  .summaryTable th, .summaryTable td{
+    padding:10px 8px;
+    border-bottom:1px solid var(--line);
+    font-size:13px;
+    text-align:left;
+    vertical-align:top;
+  }
+  .summaryTable th{ background:#f8fafc; font-weight:900; }
+  .summaryTable tr:last-child td{ border-bottom:none; }
+
+  .list{ margin:0; padding-left:18px; }
+  .list li{ margin:8px 0; line-height:1.25; }
+
+  .tag{
+    display:inline-block;
+    font-size:11px;
+    font-weight:900;
+    padding:4px 8px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:#f1f5f9;
+    margin-left:8px;
+    white-space:nowrap;
+  }
+  .tag.win{ background:var(--skin); border-color:#a7d7b2; }
+
+  .playerCardTitle{
+    font-weight:900;
+    font-size:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+  }
+  .sub{ color:var(--muted); font-size:12px; font-weight:800; }
+
+  .radioRow{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:8px;
+    align-items:flex-start;
+  }
+  .radioCard{
+    width:50%;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:10px;
+    background:#fff;
+  }
+  .radioCard label{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    font-weight:900;
+    cursor:pointer;
+  }
+  .radioCard .desc{
+    font-weight:800;
+    font-size:12px;
+    color:var(--muted);
+    margin-top:4px;
+    line-height:1.2;
+  }
+
+  .btnRow{ display:flex; gap:10px; }
+  .btnRow button{ flex:1; }
+
+  .toggleRow{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:8px;
+  }
+  .toggle{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:12px;
+    padding:10px;
+  }
+  .toggle input{ width:auto; margin:0; transform:scale(1.1); }
+  .toggle .name{ font-weight:900; }
+  .toggle .desc{ font-weight:800; font-size:12px; color:var(--muted); margin-top:2px; line-height:1.2; }
+
+  .teamPickRow{ display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
+  .pickBtn{
+    flex:1 1 auto;
+    min-width:120px;
+    padding:10px 10px;
+    font-size:14px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--btn2);
+    font-weight:900;
+  }
+  .pickBtn.selected{
+    background:#ecfdf5;
+    border-color:#a7d7b2;
+    color:#065f46;
+  }
+  .warn{ background:var(--warn); border:1px solid var(--warnLine); }
+
+  .details{ margin-top:10px; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .details .head{ background:#f8fafc; padding:10px 12px; font-weight:900; font-size:13px; }
+  .details .body{ padding:10px 12px; font-size:13px; }
+  .settleRow{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:8px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .settleRow:last-child{ border-bottom:none; }
+  .mono{ font-variant-numeric: tabular-nums; }
+</style>
+</head>
+
+<body>
+<header>NRCC Money Game</header>
+
+<div class="container" id="app"></div>
+
+<div class="navBar" id="navBar" style="display:none;">
+  <div class="navInner">
+    <button class="ghost" onclick="prevHole()">Previous</button>
+    <button class="ghost" onclick="jumpToHole()">Jump</button>
+    <button class="ghost" onclick="renderSummary()">Finish / Scorecard</button>
+    <button class="secondary" onclick="nextHole()">Next</button>
+  </div>
+</div>
+
+<div class="matchBar" id="matchBar" style="display:none;"></div>
+<div class="footer" id="footer" style="display:none;"></div>
+
+<script>
+const holePar = [5,4,3,4,5,3,4,3,5,4,3,4,4,4,5,4,3,5];
+const strokeIndex = [10,4,12,2,14,18,16,6,8,13,15,3,1,17,7,5,9,11];
+
+const LS_KEY = "NRCC-MoneyGame";
+
+let state = freshState();
+
+function freshState(){
+  return {
+    version: 10,
+    stage: "choosePlayers",
+    hole: 0,
+    playerCount: 4,
+    games: {
+      skins:true,
+      junk:true,
+      matches:true,
+      pointGame:false,
+      thirtyGame:false,
+      twoLow:false
+    },
+    matchValues: { seg1: 0, seg2: 0, seg3: 0 },
+    pointBet: 0,
+    thirtyWin: 0,
+    thirtySecond: 0,
+    strokeMode: "spin",
+    players: [],
+    teams: { seg1:[0,1], seg2:[0,1], seg3:[0,1] },
+    scores: Array(18).fill(null).map(()=>[]),
+    manualJunk: Array(18).fill(null).map(()=>[])
+  };
+}
+
+/*** Helpers ***/
+function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+function segmentForHole(h){ return (h<=5) ? 1 : (h<=11 ? 2 : 3); }
+function segmentKey(seg){ return seg===1 ? "seg1" : (seg===2 ? "seg2" : "seg3"); }
+function segmentLabel(seg){ return seg===1 ? "1–6" : (seg===2 ? "7–12" : "13–18"); }
+function modeLabel(){ return state.strokeMode === "spin" ? "Spin" : "No Spin"; }
+function lowestHandicap(){ return Math.min(...state.players.map(p=>Number(p.hcp||0))); }
+function getMatchValueForSeg(segKey){
+  const v = Number((state.matchValues && state.matchValues[segKey]) ?? 0);
+  return Number.isFinite(v) ? v : 0;
+}
+function canUseMatches(){ return state.playerCount === 4 && !!state.games.matches; }
+function canUsePointGame(){ return state.playerCount === 3 && !!state.games.pointGame; }
+function canUseThirtyGame(){ return state.playerCount === 5 && !!state.games.thirtyGame; }
+function canUseTwoLow(){ return !!state.games.twoLow && state.playerCount >= 3; }
+function holesForSegment(segKey){
+  if(segKey === "seg1") return [0,1,2,3,4,5];
+  if(segKey === "seg2") return [6,7,8,9,10,11];
+  return [12,13,14,15,16,17];
+}
+
+/* Multi-stroke allocation */
+function strokesFromDiff(diff, holeIndex){
+  diff = Math.max(0, Math.floor(diff));
+  const base = Math.floor(diff / 18);
+  const rem = diff % 18;
+  const extra = (rem > 0 && strokeIndex[holeIndex] <= rem) ? 1 : 0;
+  return base + extra;
+}
+function strokesOnHole(playerIndex, holeIndex){
+  const hcp = Number(state.players[playerIndex].hcp || 0);
+  if(state.strokeMode === "nospin") return strokesFromDiff(hcp, holeIndex);
+  const low = lowestHandicap();
+  const diff = Math.max(0, hcp - low);
+  return strokesFromDiff(diff, holeIndex);
+}
+
+function grossAt(h, i){
+  const g = state.scores[h][i];
+  return (g === null || g === undefined || g === 0) ? holePar[h] : g;
+}
+function netAt(h, i){ return grossAt(h,i) - strokesOnHole(i,h); }
+
+function autoJunkDotsForGross(h, gross){
+  const par = holePar[h];
+  if(gross <= par - 2) return 2;
+  if(gross === par - 1) return 1;
+  return 0;
+}
+
+function computeJunkNet(junkDotsByPlayer){
+  const N = state.playerCount;
+  const totalDots = junkDotsByPlayer.reduce((a,b)=>a+b,0);
+  return junkDotsByPlayer.map(d => (N * d - totalDots));
+}
+function computeHoleJunkNet(holeDots){
+  const N = state.playerCount;
+  const totalDots = holeDots.reduce((a,b)=>a+b,0);
+  return holeDots.map(d => (N * d - totalDots));
+}
+
+function teamBFromTeamA(teamA){ return [0,1,2,3].filter(i => !teamA.includes(i)); }
+function ensureTeamsValid(){
+  if(!canUseMatches()) return true;
+  const ok = (arr)=>Array.isArray(arr) && arr.length===2 && new Set(arr).size===2 && arr.every(x=>[0,1,2,3].includes(x));
+  return ok(state.teams.seg1) && ok(state.teams.seg2) && ok(state.teams.seg3);
+}
+
+/*** 3-player Point Game ***/
+function pointsForHole3(nets){
+  const a = nets[0], b = nets[1], c = nets[2];
+  if(a===b && b===c) return [3,3,3];
+
+  const min = Math.min(a,b,c);
+  const countMin = [a,b,c].filter(x=>x===min).length;
+
+  if(countMin === 2){
+    return [a===min?4:1, b===min?4:1, c===min?4:1];
+  }
+
+  const others = [a,b,c].filter(x=>x!==min);
+  if(others.length===2 && others[0]===others[1]){
+    return [a===min?5:2, b===min?5:2, c===min?5:2];
+  }
+
+  const idx = [0,1,2].sort((i,j)=>nets[i]-nets[j]);
+  const pts = [0,0,0];
+  pts[idx[0]] = 5; pts[idx[1]] = 3; pts[idx[2]] = 1;
+  return pts;
+}
+function computePointTotals(){
+  if(!canUsePointGame()) return { pointsByPlayer:[0,0,0], holePoints:Array(18).fill([0,0,0]) };
+
+  const pointsByPlayer = [0,0,0];
+  const holePoints = [];
+
+  for(let h=0; h<18; h++){
+    const nets = [0,1,2].map(i=>netAt(h,i));
+    const pts = pointsForHole3(nets);
+    holePoints.push(pts);
+    for(let i=0;i<3;i++) pointsByPlayer[i] += pts[i];
+  }
+  return { pointsByPlayer, holePoints };
+}
+
+/*** 5-player 30 Point Game ***/
+const THIRTY_SLOTS = [10,8,6,4,2];
+function pointsForHole5(nets){
+  const indexed = nets.map((v,i)=>({i, v})).sort((a,b)=>a.v-b.v);
+
+  const pts = Array(5).fill(0);
+  let pos = 0;
+
+  while(pos < 5){
+    const v = indexed[pos].v;
+    let end = pos;
+    while(end < 5 && indexed[end].v === v) end++;
+    const groupSize = end - pos;
+
+    const slotSum = THIRTY_SLOTS.slice(pos, pos + groupSize).reduce((a,b)=>a+b,0);
+    const each = slotSum / groupSize;
+
+    for(let k=pos;k<end;k++) pts[indexed[k].i] = each;
+    pos = end;
+  }
+  return pts;
+}
+function computeThirtyTotals(){
+  if(!canUseThirtyGame()) return { pointsByPlayer:Array(5).fill(0), holePoints:Array(18).fill(Array(5).fill(0)) };
+
+  const pointsByPlayer = Array(5).fill(0);
+  const holePoints = [];
+
+  for(let h=0; h<18; h++){
+    const nets = [0,1,2,3,4].map(i=>netAt(h,i));
+    const pts = pointsForHole5(nets);
+    holePoints.push(pts);
+    for(let i=0;i<5;i++) pointsByPlayer[i] += pts[i];
+  }
+  return { pointsByPlayer, holePoints };
+}
+
+function formatPts(x){
+  const n = Number(x);
+  if(!Number.isFinite(n)) return "0";
+  const r = Math.round(n*10)/10;
+  if(Math.abs(r - Math.round(r)) < 1e-9) return String(Math.round(r));
+  return r.toFixed(1);
+}
+
+/*** Two-low net ***/
+function computeTwoLow(){
+  const N = state.playerCount;
+  const holeRel = Array(18).fill(0);
+  const holeSum2 = Array(18).fill(0);
+  const runningRel = Array(18).fill(0);
+
+  if(!canUseTwoLow()) return {
+    currentRel:0,
+    finalRel:0,
+    holeRel,
+    holeSum2,
+    runningRel
+  };
+
+  let cumulative = 0;
+
+  for(let h=0; h<18; h++){
+    const nets = Array.from({length:N}, (_,i)=>netAt(h,i)).sort((a,b)=>a-b);
+    const sum2 = (nets[0] ?? 0) + (nets[1] ?? 0);
+    const rel = sum2 - (2 * holePar[h]);
+    holeSum2[h] = sum2;
+    holeRel[h] = rel;
+    cumulative += rel;
+    runningRel[h] = cumulative;
+  }
+
+  return {
+    currentRel: runningRel[state.hole] ?? 0,
+    finalRel: runningRel[17] ?? 0,
+    holeRel,
+    holeSum2,
+    runningRel
+  };
+}
+
+/*** Recompute all ***/
+function recompute(){
+  const N = state.playerCount;
+
+  const skinsByPlayer = Array(N).fill(0);
+  const skinMinNetByHole = Array(18).fill(null);
+  const skinTiedPlayersByHole = Array(18).fill(null).map(()=>[]);
+  const junkDotsByPlayer = Array(N).fill(0);
+
+  const match = {
+    seg1:{ A_wins:0, B_wins:0, pushes:0, holes:[] },
+    seg2:{ A_wins:0, B_wins:0, pushes:0, holes:[] },
+    seg3:{ A_wins:0, B_wins:0, pushes:0, holes:[] }
+  };
+  const matchWinners = { seg1:"PUSH", seg2:"PUSH", seg3:"PUSH" };
+
+  for(let h=0; h<18; h++){
+    if(state.games.junk){
+      for(let i=0;i<N;i++){
+        const g = grossAt(h,i);
+        const auto = autoJunkDotsForGross(h, g);
+        const manual = Number(state.manualJunk[h][i] || 0);
+        junkDotsByPlayer[i] += (auto + manual);
+      }
+    }
+
+    if(state.games.skins){
+      const nets = Array.from({length:N}, (_,i)=>netAt(h,i));
+      const minNet = Math.min(...nets);
+      skinMinNetByHole[h] = minNet;
+      const tied = nets.map((v,idx)=>v===minNet?idx:-1).filter(v=>v!==-1);
+      skinTiedPlayersByHole[h] = tied;
+      if(tied.length === 1) skinsByPlayer[tied[0]] += 1;
+    }
+
+    if(canUseMatches() && ensureTeamsValid()){
+      const seg = segmentForHole(h);
+      const key = segmentKey(seg);
+      const teamA = state.teams[key];
+      const teamB = teamBFromTeamA(teamA);
+
+      const aBalls = teamA.map(i=>({i, net: netAt(h,i)})).sort((x,y)=>x.net-y.net);
+      const bBalls = teamB.map(i=>({i, net: netAt(h,i)})).sort((x,y)=>x.net-y.net);
+
+      const aLow = aBalls[0], aSecond = aBalls[1];
+      const bLow = bBalls[0], bSecond = bBalls[1];
+
+      let result = "PUSH";
+      if(aLow.net < bLow.net) result = "A";
+      else if(bLow.net < aLow.net) result = "B";
+      else{
+        if(aSecond.net < bSecond.net) result = "A";
+        else if(bSecond.net < aSecond.net) result = "B";
+        else result = "PUSH";
+      }
+
+      if(result === "A") match[key].A_wins++;
+      else if(result === "B") match[key].B_wins++;
+      else match[key].pushes++;
+
+      match[key].holes.push({
+        hole: h+1,
+        aLow: {name: state.players[aLow.i].name, net: aLow.net},
+        aSecond: {name: state.players[aSecond.i].name, net: aSecond.net},
+        bLow: {name: state.players[bLow.i].name, net: bLow.net},
+        bSecond: {name: state.players[bSecond.i].name, net: bSecond.net},
+        result,
+        running: `${match[key].A_wins}-${match[key].B_wins}`
+      });
+    }
+  }
+
+  if(canUseMatches()){
+    ["seg1","seg2","seg3"].forEach(k=>{
+      if(match[k].A_wins > match[k].B_wins) matchWinners[k] = "A";
+      else if(match[k].B_wins > match[k].A_wins) matchWinners[k] = "B";
+      else matchWinners[k] = "PUSH";
+    });
+  }
+
+  const point = computePointTotals();
+  const thirty = computeThirtyTotals();
+  const twoLow = computeTwoLow();
+
+  return { skinsByPlayer, skinMinNetByHole, skinTiedPlayersByHole, junkDotsByPlayer, match, matchWinners, point, thirty, twoLow };
+}
+
+/*** Persistence ***/
+function saveState(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+function loadState(){
+  const saved = localStorage.getItem(LS_KEY);
+  if(!saved) return false;
+  try{
+    const s = JSON.parse(saved);
+    if(!s || !Array.isArray(s.scores) || s.scores.length !== 18) return false;
+    state = s;
+
+    if(!state.version) state.version = 10;
+    if(!state.stage) state.stage = "round";
+    if(!state.playerCount) state.playerCount = (state.players?.length || 4);
+
+    if(!state.games) state.games = { skins:true, junk:true, matches:(state.playerCount===4), pointGame:false, thirtyGame:false, twoLow:false };
+    if(state.games.pointGame === undefined) state.games.pointGame = false;
+    if(state.games.thirtyGame === undefined) state.games.thirtyGame = false;
+    if(state.games.twoLow === undefined) state.games.twoLow = false;
+
+    if(state.playerCount !== (state.players?.length || state.playerCount)) state.playerCount = (state.players?.length || state.playerCount);
+
+    state.scores = Array(18).fill(null).map((_,h)=>{
+      const row = Array.isArray(state.scores[h]) ? state.scores[h] : [];
+      return Array.from({length: state.playerCount}, (_,i)=> Number(row[i] ?? holePar[h]));
+    });
+    state.manualJunk = Array(18).fill(null).map((_,h)=>{
+      const row = Array.isArray(state.manualJunk?.[h]) ? state.manualJunk[h] : [];
+      return Array.from({length: state.playerCount}, (_,i)=> Number(row[i] ?? 0));
+    });
+
+    if(!state.matchValues) state.matchValues = { seg1:0, seg2:0, seg3:0 };
+    if(!state.teams) state.teams = { seg1:[0,1], seg2:[0,1], seg3:[0,1] };
+    if(!state.strokeMode) state.strokeMode = "spin";
+    if(typeof state.hole !== "number") state.hole = 0;
+
+    if(state.pointBet === undefined) state.pointBet = 0;
+    if(state.thirtyWin === undefined) state.thirtyWin = 0;
+    if(state.thirtySecond === undefined) state.thirtySecond = 0;
+
+    if(state.playerCount !== 4) state.games.matches = false;
+    if(state.playerCount !== 3) state.games.pointGame = false;
+    if(state.playerCount !== 5) state.games.thirtyGame = false;
+
+    return true;
+  }catch(e){ return false; }
+}
+
+/*** UI helpers ***/
+function showRoundBars(){
+  document.getElementById("navBar").style.display = "block";
+  document.getElementById("footer").style.display = "block";
+  document.getElementById("matchBar").style.display = canUseMatches() ? "block" : "none";
+}
+function hideBars(){
+  document.getElementById("navBar").style.display = "none";
+  document.getElementById("matchBar").style.display = "none";
+  document.getElementById("footer").style.display = "none";
+}
+
+/*** First screen: player count ***/
+function startChoosePlayers(){
+  hideBars();
+  const html = `
+    <div class="card">
+      <div class="topbar">
+        <div class="title">How many players?</div>
+        <div class="pill">North Course</div>
+      </div>
+      <div class="divider"></div>
+
+      <div class="btnRow">
+        <button class="ghost" onclick="setPlayerCount(3)">3</button>
+        <button class="ghost" onclick="setPlayerCount(4)">4</button>
+        <button class="ghost" onclick="setPlayerCount(5)">5</button>
+      </div>
+
+      <div class="tiny" style="margin-top:10px;">
+        Next you’ll pick which games to include.
+      </div>
+
+      <div class="divider"></div>
+      <button class="ghost" onclick="resumeIfExists()">Resume saved round</button>
+      <button class="secondary" onclick="resetRound()">Reset saved round</button>
+    </div>
+  `;
+  document.getElementById("app").innerHTML = html;
+}
+
+function resumeIfExists(){
+  if(loadState()){
+    if(state.stage === "setup") renderSetup();
+    else if(state.stage === "teams" && canUseMatches()) renderTeamPick();
+    else if(state.stage === "choosePlayers") startChoosePlayers();
+    else renderHole();
+  }else{
+    alert("No saved round found.");
+  }
+}
+
+function setPlayerCount(n){
+  state = freshState();
+  state.playerCount = n;
+  state.games = {
+    skins:true,
+    junk:true,
+    matches:(n===4),
+    pointGame:false,
+    thirtyGame:false,
+    twoLow:false
+  };
+  state.stage = "setup";
+  saveState();
+  renderSetup();
+}
+
+/*** Setup screen ***/
+function renderSetup(){
+  hideBars();
+
+  const N = state.playerCount;
+  const games = state.games || { skins:true, junk:true, matches:(N===4), pointGame:false, thirtyGame:false, twoLow:false };
+
+  const playerInputs = Array.from({length:N}, (_,i)=>{
+    return `
+      <div>
+        <input id="p${i}" placeholder="Player ${i+1} Name">
+        <input id="h${i}" type="number" inputmode="numeric" placeholder="Player ${i+1} Handicap">
+      </div>
+    `;
+  }).join("");
+
+  const matchInputs = (games.matches && N===4) ? `
+    <div class="divider"></div>
+    <div class="tiny"><b>6-hole match value (each winning player wins this amount)</b></div>
+    <div class="grid2">
+      <div><input id="m1" type="number" inputmode="decimal" placeholder="Match 1 (Holes 1–6) $"></div>
+      <div><input id="m2" type="number" inputmode="decimal" placeholder="Match 2 (Holes 7–12) $"></div>
+      <div><input id="m3" type="number" inputmode="decimal" placeholder="Match 3 (Holes 13–18) $"></div>
+      <div><input id="mall" type="number" inputmode="decimal" placeholder="(Optional) Set all 3 to $"></div>
+    </div>
+    <button class="ghost" onclick="fillAllMatchValues()">Apply “Set all 3”</button>
+    <div class="tiny"><b>Note:</b> Match settlement uses <b>team net junk</b> for the 6-hole segment plus the <b>per-player</b> match win amount.</div>
+  ` : `
+    <div class="divider"></div>
+    <div class="tiny">6-hole matches are available for <b>4 players only</b>.</div>
+  `;
+
+  const pointInputs = (games.pointGame && N===3) ? `
+    <div class="divider"></div>
+    <div class="tiny"><b>Point Game bet (winner paid by loser; middle $0)</b></div>
+    <input id="pointBet" type="number" inputmode="decimal" placeholder="Point Game bet amount $">
+    <div class="tiny">
+      Points per hole (net): total 9.
+      <br><b>5/3/1</b> if all distinct.
+      <br><b>4/4/1</b> if 2 tie for best.
+      <br><b>5/2/2</b> if best alone and 2 tie next.
+      <br><b>3/3/3</b> if all tie.
+    </div>
+  ` : (N===3 ? `
+    <div class="divider"></div>
+    <div class="tiny">Point Game is available for <b>3 players only</b>.</div>
+  ` : ``);
+
+  const thirtyInputs = (games.thirtyGame && N===5) ? `
+    <div class="divider"></div>
+    <div class="tiny"><b>30 Point Game payouts</b></div>
+    <div class="grid2">
+      <div><input id="thirtyWin" type="number" inputmode="decimal" placeholder="Winner (1st) wins $ (paid by last)"></div>
+      <div><input id="thirtySecond" type="number" inputmode="decimal" placeholder="2nd place wins $ (paid by 4th)"></div>
+    </div>
+    <div class="tiny">
+      Points per hole: <b>10/8/6/4/2</b> by net score; ties split slot points.
+      <br><b>Payout:</b> 3rd $0, 4th pays 2nd, 5th pays 1st. (Ties for those positions = push)
+    </div>
+  ` : (N===5 ? `
+    <div class="divider"></div>
+    <div class="tiny">30 Point Game is available for <b>5 players only</b>.</div>
+  ` : ``);
+
+  const twoLowInputs = (games.twoLow) ? `
+    <div class="divider"></div>
+    <div class="tiny"><b>Two-Low Net to Par</b></div>
+    <div class="tiny">
+      Each hole: take the <b>two lowest net scores</b>, sum them, compare to <b>2 × par</b>.
+      Running total shows how many strokes <b>over/under</b> par the group’s two-low net is.
+    </div>
+  ` : ``;
+
+  const html = `
+    <div class="card">
+      <div class="topbar">
+        <div class="title">Round Setup</div>
+        <div class="pill">${N} Players</div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="tiny"><b>Select games for this round</b></div>
+
+      <div class="toggleRow">
+        <div class="toggle">
+          <input id="gSkins" type="checkbox" ${games.skins ? "checked":""} onchange="onToggleGames()">
+          <div>
+            <div class="name">Skins</div>
+            <div class="desc">Net skins, no carryover (low net wins, ties push).</div>
+          </div>
+        </div>
+
+        <div class="toggle">
+          <input id="gJunk" type="checkbox" ${games.junk ? "checked":""} onchange="onToggleGames()">
+          <div>
+            <div class="name">Junk</div>
+            <div class="desc">$1 per dot from each other player. Birdie (gross)=1, Eagle (gross)=2 + manual +/-.</div>
+          </div>
+        </div>
+
+        <div class="toggle ${N!==4 ? "warn":""}">
+          <input id="gMatches" type="checkbox" ${games.matches && N===4 ? "checked":""} ${N!==4 ? "disabled":""} onchange="onToggleGames()">
+          <div>
+            <div class="name">6-hole Matches</div>
+            <div class="desc">4 players only. Two low balls; tie-break by second ball; push if still tied. Team junk is added to each 6-hole match for settlement.</div>
+          </div>
+        </div>
+
+        <div class="toggle ${N!==3 ? "warn":""}">
+          <input id="gPoint" type="checkbox" ${games.pointGame && N===3 ? "checked":""} ${N!==3 ? "disabled":""} onchange="onToggleGames()">
+          <div>
+            <div class="name">Point Game</div>
+            <div class="desc">3 players only. 9 points per hole based on net. Winner paid by loser; middle $0.</div>
+          </div>
+        </div>
+
+        <div class="toggle ${N!==5 ? "warn":""}">
+          <input id="gThirty" type="checkbox" ${games.thirtyGame && N===5 ? "checked":""} ${N!==5 ? "disabled":""} onchange="onToggleGames()">
+          <div>
+            <div class="name">30 Point Game</div>
+            <div class="desc">5 players only. 10/8/6/4/2 per hole by net score; ties split slot points. 5th pays 1st; 4th pays 2nd.</div>
+          </div>
+        </div>
+
+        <div class="toggle ${N<3 ? "warn":""}">
+          <input id="gTwoLow" type="checkbox" ${games.twoLow ? "checked":""} ${N<3 ? "disabled":""} onchange="onToggleGames()">
+          <div>
+            <div class="name">Two-Low Net to Par</div>
+            <div class="desc">Tracks the sum of the two lowest net scores each hole vs 2×par (running total).</div>
+          </div>
+        </div>
+      </div>
+
+      ${matchInputs}
+      ${pointInputs}
+      ${thirtyInputs}
+      ${twoLowInputs}
+
+      <div class="divider"></div>
+      <div class="tiny"><b>Players</b></div>
+      <div class="grid2">${playerInputs}</div>
+
+      <div class="divider"></div>
+      <div class="tiny"><b>Strokes</b></div>
+      <div class="radioRow">
+        <div class="radioCard">
+          <label>
+            <input type="radio" name="strokeMode" value="spin" ${state.strokeMode==="spin" ? "checked":""}>
+            <div>
+              Spin
+              <div class="desc">Low plays 0. Others get the difference.</div>
+            </div>
+          </label>
+        </div>
+        <div class="radioCard">
+          <label>
+            <input type="radio" name="strokeMode" value="nospin" ${state.strokeMode==="nospin" ? "checked":""}>
+            <div>
+              No Spin
+              <div class="desc">Everyone gets full strokes.</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <button onclick="setupPlayers()">Next</button>
+      <button class="ghost" style="margin-top:10px; width:100%;" onclick="startChoosePlayers()">Back</button>
+    </div>
+  `;
+  document.getElementById("app").innerHTML = html;
+}
+
+function onToggleGames(){
+  const N = state.playerCount;
+  const skins = !!document.getElementById("gSkins").checked;
+  const junk  = !!document.getElementById("gJunk").checked;
+  const matches = (N===4) ? !!document.getElementById("gMatches").checked : false;
+  const pointGame = (N===3) ? !!document.getElementById("gPoint").checked : false;
+  const thirtyGame = (N===5) ? !!document.getElementById("gThirty").checked : false;
+  const twoLow = (N>=3) ? !!document.getElementById("gTwoLow").checked : false;
+
+  state.games = { skins, junk, matches, pointGame, thirtyGame, twoLow };
+  if(N !== 4) state.games.matches = false;
+  if(N !== 3) state.games.pointGame = false;
+  if(N !== 5) state.games.thirtyGame = false;
+  if(N < 3) state.games.twoLow = false;
+
+  saveState();
+  renderSetup();
+}
+
+function fillAllMatchValues(){
+  const all = Number(document.getElementById("mall").value || 0);
+  if(!Number.isFinite(all)) return;
+  document.getElementById("m1").value = all;
+  document.getElementById("m2").value = all;
+  document.getElementById("m3").value = all;
+}
+
+function setupPlayers(){
+  const N = state.playerCount;
+
+  state.games = {
+    skins: !!document.getElementById("gSkins").checked,
+    junk: !!document.getElementById("gJunk").checked,
+    matches: (N===4) ? !!document.getElementById("gMatches").checked : false,
+    pointGame: (N===3) ? !!document.getElementById("gPoint").checked : false,
+    thirtyGame: (N===5) ? !!document.getElementById("gThirty").checked : false,
+    twoLow: (N>=3) ? !!document.getElementById("gTwoLow").checked : false
+  };
+  if(N !== 4) state.games.matches = false;
+  if(N !== 3) state.games.pointGame = false;
+  if(N !== 5) state.games.thirtyGame = false;
+  if(N < 3) state.games.twoLow = false;
+
+  state.pointBet = 0;
+  if(canUsePointGame()){
+    const pb = Number(document.getElementById("pointBet")?.value || 0);
+    state.pointBet = Number.isFinite(pb) ? pb : 0;
+  }
+
+  state.thirtyWin = 0;
+  state.thirtySecond = 0;
+  if(canUseThirtyGame()){
+    const w = Number(document.getElementById("thirtyWin")?.value || 0);
+    const s = Number(document.getElementById("thirtySecond")?.value || 0);
+    state.thirtyWin = Number.isFinite(w) ? w : 0;
+    state.thirtySecond = Number.isFinite(s) ? s : 0;
+  }
+
+  const players = [];
+  for(let i=0;i<N;i++){
+    const name = (document.getElementById(`p${i}`).value || "").trim();
+    const hcp = Number(document.getElementById(`h${i}`).value);
+    if(!name){ alert("Please enter all player names."); return; }
+    if(Number.isNaN(hcp)){ alert("Please enter all handicaps."); return; }
+    players.push({name, hcp});
+  }
+  state.players = players;
+
+  const modeEl = document.querySelector('input[name="strokeMode"]:checked');
+  state.strokeMode = modeEl ? modeEl.value : "spin";
+
+  state.matchValues = { seg1:0, seg2:0, seg3:0 };
+  if(canUseMatches()){
+    const mv1 = Number(document.getElementById("m1").value || 0);
+    const mv2 = Number(document.getElementById("m2").value || 0);
+    const mv3 = Number(document.getElementById("m3").value || 0);
+    state.matchValues = {
+      seg1: Number.isFinite(mv1) ? mv1 : 0,
+      seg2: Number.isFinite(mv2) ? mv2 : 0,
+      seg3: Number.isFinite(mv3) ? mv3 : 0
+    };
+    state.teams = { seg1:[0,1], seg2:[0,1], seg3:[0,1] };
+  }else{
+    state.games.matches = false;
+  }
+
+  state.hole = 0;
+  state.scores = Array(18).fill(null).map((_,h)=>Array.from({length:N}, ()=>holePar[h]));
+  state.manualJunk = Array(18).fill(null).map(()=>Array.from({length:N}, ()=>0));
+
+  state.stage = canUseMatches() ? "teams" : "round";
+  saveState();
+  if(canUseMatches()) renderTeamPick();
+  else renderHole();
+}
+
+/*** Team pick ***/
+function renderTeamPick(){
+  hideBars();
+  if(!canUseMatches()){
+    state.stage = "round";
+    saveState();
+    renderHole();
+    return;
+  }
+
+  const html = `
+    <div class="card">
+      <div class="topbar">
+        <div class="title">Pick 6-Hole Teams</div>
+        <div class="pill green">$${getMatchValueForSeg("seg1")}/$${getMatchValueForSeg("seg2")}/$${getMatchValueForSeg("seg3")}</div>
+      </div>
+      <div class="tiny">
+        Strokes: <b>${modeLabel()}</b>
+        <br>Tap <b>two</b> players for <b>Team A</b>. The other two become <b>Team B</b>.
+      </div>
+    </div>
+
+    ${teamPickBlock("seg1", "Match 1 (Holes 1–6)")}
+    ${teamPickBlock("seg2", "Match 2 (Holes 7–12)")}
+    ${teamPickBlock("seg3", "Match 3 (Holes 13–18)")}
+
+    <div class="card">
+      <button onclick="finalizeTeams()">Start Round</button>
+      <button class="ghost" style="margin-top:10px; width:100%;" onclick="renderSetup()">Back</button>
+    </div>
+  `;
+  document.getElementById("app").innerHTML = html;
+}
+
+function teamPickBlock(segKey, title){
+  const sel = state.teams[segKey] || [];
+  const picked = new Set(sel);
+  const warnClass = (sel.length !== 2 || picked.size !== 2) ? "warn" : "";
+  const teamB = (sel.length===2 && picked.size===2) ? teamBFromTeamA(sel) : [];
+
+  const btns = state.players.map((p,idx)=>{
+    const selected = picked.has(idx) ? "selected" : "";
+    return `<button class="pickBtn ${selected}" onclick="toggleTeamPick('${segKey}', ${idx})">${p.name}</button>`;
+  }).join("");
+
+  const teamAText = (sel.length===2 && picked.size===2) ? `${state.players[sel[0]].name} & ${state.players[sel[1]].name}` : "Pick 2 players";
+  const teamBText = (teamB.length===2) ? `${state.players[teamB[0]].name} & ${state.players[teamB[1]].name}` : "—";
+
+  return `
+    <div class="card ${warnClass}">
+      <div class="topbar">
+        <div class="title">${title}</div>
+        <div class="pill">Team A</div>
+      </div>
+      <div class="teamPickRow">${btns}</div>
+      <div class="divider"></div>
+      <div class="tiny"><b>Team A:</b> ${teamAText}</div>
+      <div class="tiny"><b>Team B:</b> ${teamBText}</div>
+      ${(warnClass ? `<div class="tiny"><b>Please select exactly 2 players for Team A.</b></div>` : ``)}
+    </div>
+  `;
+}
+
+function toggleTeamPick(segKey, idx){
+  const sel = state.teams[segKey] || [];
+  const set = new Set(sel);
+  if(set.has(idx)) set.delete(idx);
+  else{
+    if(set.size >= 2){
+      const arr = Array.from(set);
+      set.delete(arr[0]);
+    }
+    set.add(idx);
+  }
+  state.teams[segKey] = Array.from(set);
+  saveState();
+  renderTeamPick();
+}
+
+function finalizeTeams(){
+  if(!ensureTeamsValid()){
+    alert("Please select exactly 2 players for Team A in each 6-hole match.");
+    return;
+  }
+  state.stage = "round";
+  saveState();
+  renderHole();
+}
+
+/*** Hole screen ***/
+function renderHole(){
+  state.stage = "round";
+  const h = state.hole;
+  const N = state.playerCount;
+
+  const { skinsByPlayer, skinMinNetByHole, skinTiedPlayersByHole, junkDotsByPlayer, match, point, thirty, twoLow } = recompute();
+
+  const seg = segmentForHole(h);
+  const segK = segmentKey(seg);
+  const matchVal = getMatchValueForSeg(segK);
+
+  const holeTitle = `Hole ${h+1} • Par ${holePar[h]} • HCP ${strokeIndex[h]} • Segment ${segmentLabel(seg)}`;
+
+  let html = `
+    <div class="card">
+      <div class="topbar">
+        <div class="title">${holeTitle}</div>
+        <div class="pill">${modeLabel()}</div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button class="ghost tinyBtn" onclick="renderSummary()">Finish / Scorecard</button>
+        <button class="ghost tinyBtn" onclick="renderSetup()">Setup</button>
+        ${canUseMatches() ? `<button class="ghost tinyBtn" onclick="renderTeamPick()">Teams</button>` : ``}
+      </div>
+      ${canUseMatches() ? `<div class="tiny">6-hole match value (per winning player): <b>$${matchVal}</b> • team junk added in final match settlement</div>` : ``}
+      ${canUsePointGame() ? `<div class="tiny">Point Game bet: <b>$${Number(state.pointBet||0)}</b> (winner paid by loser; middle $0)</div>` : ``}
+      ${canUseThirtyGame() ? `<div class="tiny">30 Point payouts: <b>$${Number(state.thirtyWin||0)}</b> to 1st (paid by 5th) • <b>$${Number(state.thirtySecond||0)}</b> to 2nd (paid by 4th)</div>` : ``}
+      ${canUseTwoLow() ? `<div class="tiny">Two-Low Net to Par: running <b>${formatSigned(twoLow.currentRel)}</b></div>` : ``}
+      <div class="tiny">Birdie (gross)=1 dot • Eagle (gross)=2 dots.</div>
+    </div>
+  `;
+
+  for(let i=0;i<N;i++){
+    const p = state.players[i];
+    const gross = grossAt(h,i);
+    const strokes = strokesOnHole(i,h);
+    const net = gross - strokes;
+
+    const autoDots = autoJunkDotsForGross(h, gross);
+    const manualDots = Number(state.manualJunk[h][i] || 0);
+    const holeDots = autoDots + manualDots;
+
+    const holePts9 = (canUsePointGame() ? (point.holePoints[h]?.[i] ?? 0) : 0);
+    const holePts30 = (canUseThirtyGame() ? (thirty.holePoints[h]?.[i] ?? 0) : 0);
+
+    html += `
+      <div class="card">
+        <div class="playerCardTitle">
+          <span>${p.name}</span>
+          <span class="sub">HCP ${p.hcp} • Strokes ${strokes}</span>
+        </div>
+
+        <div class="row">
+          <button class="small secondary" onclick="changeScore(${i},-1)">−</button>
+          <div class="score">${gross}</div>
+          <button class="small" onclick="changeScore(${i},1)">+</button>
+        </div>
+
+        <div class="row">
+          <div class="sub">Net</div>
+          <div class="mono" style="font-weight:900; font-size:16px;">${net}</div>
+        </div>
+
+        ${canUsePointGame() ? `
+          <div class="row">
+            <div class="sub">Points (this hole)</div>
+            <div class="mono" style="font-weight:900;">${holePts9}</div>
+          </div>
+        ` : ``}
+
+        ${canUseThirtyGame() ? `
+          <div class="row">
+            <div class="sub">30-pt (this hole)</div>
+            <div class="mono" style="font-weight:900;">${formatPts(holePts30)}</div>
+          </div>
+        ` : ``}
+
+        ${state.games.junk ? `
+          <div class="divider"></div>
+          <div class="row">
+            <div class="sub">Junk this hole</div>
+            <div class="mono" style="font-weight:900;">${holeDots} dot${holeDots===1?"":"s"}</div>
+          </div>
+          <div class="row">
+            <div class="tiny">Auto: ${autoDots} • Manual: ${manualDots}</div>
+            <div class="row" style="margin-top:0;">
+              <button class="small ghost" onclick="changeJunk(${i},-1)">−</button>
+              <button class="small ghost" onclick="changeJunk(${i},1)">+</button>
+            </div>
+          </div>
+        ` : ``}
+      </div>
+    `;
+  }
+
+  document.getElementById("app").innerHTML = html;
+  showRoundBars();
+  updateTotalsBar(skinsByPlayer, junkDotsByPlayer, skinMinNetByHole, skinTiedPlayersByHole, point, thirty, twoLow);
+  if(canUseMatches()) updateMatchBar(match);
+  saveState();
+}
+
+function formatSigned(n){
+  const x = Math.round(Number(n||0)*10)/10;
+  if(x > 0) return `+${x}`;
+  return `${x}`;
+}
+
+/*** Nav actions ***/
+function nextHole(){
+  if(state.hole < 17){
+    state.hole++;
+    saveState();
+    renderHole();
+  }else{
+    renderSummary();
+  }
+}
+function prevHole(){
+  if(state.hole > 0){
+    state.hole--;
+    saveState();
+    renderHole();
+  }
+}
+function jumpToHole(){
+  const cur = state.hole + 1;
+  const raw = prompt(`Jump to which hole? (1–18)\nCurrent: ${cur}`);
+  if(raw === null) return;
+  const n = Number(String(raw).trim());
+  if(!Number.isFinite(n) || n < 1 || n > 18){
+    alert("Please enter a hole number from 1 to 18.");
+    return;
+  }
+  state.hole = n - 1;
+  saveState();
+  renderHole();
+}
+
+/*** Adjust score/junk ***/
+function changeScore(playerIndex, delta){
+  const h = state.hole;
+  let g = grossAt(h, playerIndex);
+  g = clamp(g + delta, 1, 20);
+  state.scores[h][playerIndex] = g;
+  saveState();
+  renderHole();
+}
+function changeJunk(playerIndex, delta){
+  const h = state.hole;
+  const current = Number(state.manualJunk[h][playerIndex] || 0);
+  const next = Math.max(0, current + delta);
+  state.manualJunk[h][playerIndex] = next;
+  saveState();
+  renderHole();
+}
+
+/*** Bottom totals bar ***/
+function updateTotalsBar(skinsByPlayer, junkDotsByPlayer, skinMinNetByHole, skinTiedPlayersByHole, point, thirty, twoLow){
+  const h = state.hole;
+
+  let line1 = "";
+  if(state.games.skins){
+    const tied = skinTiedPlayersByHole[h] || [];
+    const who = tied.map(i => state.players[i].name).join(", ");
+    const minNet = skinMinNetByHole[h];
+    line1 = (tied.length===1)
+      ? `Skin Hole: Net ${minNet} — ${who}`
+      : `Skin Hole: Net ${minNet} — tie (${who})`;
+  }else if(canUsePointGame()){
+    line1 = `Point Game • Hole ${h+1} points: ${point.holePoints[h].join("-")}`;
+  }else if(canUseThirtyGame()){
+    line1 = `30 Point Game • Hole ${h+1} points: ${thirty.holePoints[h].map(formatPts).join("-")}`;
+  }else if(canUseTwoLow()){
+    line1 = `Two-Low Net • Hole ${h+1}: ${formatSigned(twoLow.holeRel[h])} (running ${formatSigned(twoLow.currentRel)})`;
+  }else{
+    line1 = `Hole ${h+1} • Par ${holePar[h]}`;
+  }
+
+  let chips = "";
+  if(state.games.junk){
+    const junkNet = computeJunkNet(junkDotsByPlayer);
+    chips = state.players.map((p,i)=>{
+      const parts = [];
+      if(canUseTwoLow()) parts.push(`2Low ${formatSigned(twoLow.currentRel)}`);
+      if(canUseThirtyGame()) parts.push(`30Pts ${formatPts(thirty.pointsByPlayer[i])}`);
+      if(canUsePointGame()) parts.push(`Pts ${point.pointsByPlayer[i]}`);
+      if(state.games.skins) parts.push(`Skins ${skinsByPlayer[i]}`);
+
+      parts.push(`Junk dots ${junkDotsByPlayer[i]}`);
+      const net = junkNet[i];
+      const sign = net > 0 ? "+" : "";
+      parts.push(`Junk ${sign}$${net}`);
+      return `<span class="chip">${p.name}: ${parts.join(" • ")}</span>`;
+    }).join("");
+  }else{
+    chips = state.players.map((p,i)=>{
+      const parts = [];
+      if(canUseTwoLow()) parts.push(`2Low ${formatSigned(twoLow.currentRel)}`);
+      if(canUseThirtyGame()) parts.push(`30Pts ${formatPts(thirty.pointsByPlayer[i])}`);
+      if(canUsePointGame()) parts.push(`Pts ${point.pointsByPlayer[i]}`);
+      if(state.games.skins) parts.push(`Skins ${skinsByPlayer[i]}`);
+      if(parts.length===0) parts.push("—");
+      return `<span class="chip">${p.name}: ${parts.join(" • ")}</span>`;
+    }).join("");
+  }
+
+  document.getElementById("footer").innerHTML = `
+    <div class="line1">${line1}</div>
+    <div class="totals">${chips}</div>
+  `;
+}
+
+/*** Match bar ***/
+function updateMatchBar(match){
+  const h = state.hole;
+  const seg = segmentForHole(h);
+  const key = segmentKey(seg);
+  const teamA = state.teams[key];
+  const teamB = teamBFromTeamA(teamA);
+
+  const A = `${state.players[teamA[0]].name} & ${state.players[teamA[1]].name}`;
+  const B = `${state.players[teamB[0]].name} & ${state.players[teamB[1]].name}`;
+
+  const v = getMatchValueForSeg(key);
+  const last = match[key].holes.length ? match[key].holes[match[key].holes.length - 1] : null;
+  const header = `Match ${segmentLabel(seg)} • $${v} per winning player • ${A} vs ${B} • Score ${match[key].A_wins}-${match[key].B_wins} (${match[key].pushes} push)`;
+
+  let line2 = "";
+  if(!last){
+    line2 = `<span class="matchChip">No holes scored yet in this segment</span>`;
+  }else{
+    const res = (last.result==="A") ? "Team A wins" : (last.result==="B" ? "Team B wins" : "Push");
+    line2 = `
+      <span class="matchChip">Last: Hole ${last.hole} — ${res} • Running ${last.running}</span>
+      <span class="matchChip">A: ${last.aLow.name} ${last.aLow.net}, ${last.aSecond.name} ${last.aSecond.net}</span>
+      <span class="matchChip">B: ${last.bLow.name} ${last.bLow.net}, ${last.bSecond.name} ${last.bSecond.net}</span>
+    `;
+  }
+
+  document.getElementById("matchBar").innerHTML = `
+    <div class="line1">${header}</div>
+    <div class="line2">${line2}</div>
+  `;
+}
+
+/*** Money / settlement ***/
+function computeMatchWinnings(matchWinners){
+  if(!canUseMatches()) {
+    return {
+      playerNet: Array(state.playerCount).fill(0),
+      segmentResults: { seg1:null, seg2:null, seg3:null }
+    };
+  }
+
+  const playerNet = Array(state.playerCount).fill(0);
+  const segmentResults = { seg1:null, seg2:null, seg3:null };
+
+  ["seg1","seg2","seg3"].forEach(segKey=>{
+    const winner = matchWinners[segKey];
+    const matchValue = getMatchValueForSeg(segKey); // per winning player
+    const teamA = state.teams[segKey];
+    const teamB = teamBFromTeamA(teamA);
+    const holes = holesForSegment(segKey);
+
+    let junkByPlayerSeg = Array(state.playerCount).fill(0);
+
+    holes.forEach(h=>{
+      const holeDots = Array.from({length: state.playerCount}, (_,i)=>{
+        const g = grossAt(h,i);
+        const auto = state.games.junk ? autoJunkDotsForGross(h, g) : 0;
+        const manual = state.games.junk ? Number(state.manualJunk[h][i] || 0) : 0;
+        return auto + manual;
+      });
+
+      const holeJunkNet = state.games.junk
+        ? computeHoleJunkNet(holeDots)
+        : Array(state.playerCount).fill(0);
+
+      for(let i=0;i<state.playerCount;i++){
+        junkByPlayerSeg[i] += holeJunkNet[i];
+      }
+    });
+
+    const teamAJunk = Math.round(teamA.reduce((sum,i)=>sum + junkByPlayerSeg[i], 0) * 100) / 100;
+    const teamBJunk = Math.round(teamB.reduce((sum,i)=>sum + junkByPlayerSeg[i], 0) * 100) / 100;
+
+    const teamAMatchPerPlayer = (winner === "A") ? matchValue : 0;
+    const teamBMatchPerPlayer = (winner === "B") ? matchValue : 0;
+
+    const teamAEach = Math.round((teamAMatchPerPlayer + teamAJunk) * 100) / 100;
+    const teamBEach = Math.round((teamBMatchPerPlayer + teamBJunk) * 100) / 100;
+
+    teamA.forEach(i => { playerNet[i] += teamAEach; });
+    teamB.forEach(i => { playerNet[i] += teamBEach; });
+
+    segmentResults[segKey] = {
+      winner,
+      teamA,
+      teamB,
+      teamAJunk,
+      teamBJunk,
+      teamAMatchPerPlayer,
+      teamBMatchPerPlayer,
+      teamAEach,
+      teamBEach
+    };
+  });
+
+  return {
+    playerNet: playerNet.map(x => Math.round(x * 100) / 100),
+    segmentResults
+  };
+}
+
+function computePointNet(pointsByPlayer){
+  if(!canUsePointGame()) return [0,0,0];
+
+  const bet = Number(state.pointBet || 0);
+  if(!Number.isFinite(bet) || bet === 0) return [0,0,0];
+
+  const pts = pointsByPlayer.slice();
+  const max = Math.max(...pts);
+  const min = Math.min(...pts);
+  const maxCount = pts.filter(x=>x===max).length;
+  const minCount = pts.filter(x=>x===min).length;
+
+  if(maxCount !== 1 || minCount !== 1) return [0,0,0];
+
+  const winner = pts.findIndex(x=>x===max);
+  const loser  = pts.findIndex(x=>x===min);
+  const net = [0,0,0];
+  net[winner] += bet;
+  net[loser]  -= bet;
+  return net;
+}
+
+function computeThirtyNet(pointsByPlayer){
+  if(!canUseThirtyGame()) return [0,0,0,0,0];
+
+  const winAmt = Number(state.thirtyWin || 0);
+  const secAmt = Number(state.thirtySecond || 0);
+  const pts = pointsByPlayer.slice();
+  const net = [0,0,0,0,0];
+
+  const max = Math.max(...pts);
+  const min = Math.min(...pts);
+  const maxCount = pts.filter(x=>x===max).length;
+  const minCount = pts.filter(x=>x===min).length;
+
+  if(winAmt && maxCount===1 && minCount===1){
+    const first = pts.findIndex(x=>x===max);
+    const last  = pts.findIndex(x=>x===min);
+    net[first] += winAmt;
+    net[last]  -= winAmt;
+  }
+
+  if(secAmt){
+    const values = Array.from(new Set(pts)).sort((a,b)=>b-a);
+    if(values.length >= 4){
+      const secondVal = values[1];
+      const fourthVal = values[values.length-2];
+      const secondIdxs = pts.map((v,i)=>v===secondVal?i:-1).filter(i=>i!==-1);
+      const fourthIdxs = pts.map((v,i)=>v===fourthVal?i:-1).filter(i=>i!==-1);
+
+      if(secondIdxs.length===1 && fourthIdxs.length===1){
+        const second = secondIdxs[0];
+        const fourth = fourthIdxs[0];
+        net[second] += secAmt;
+        net[fourth] -= secAmt;
+      }
+    }
+  }
+
+  return net.map(x=>Math.round(x*100)/100);
+}
+
+function buildPayments(netByPlayer){
+  const debtors = [];
+  const creditors = [];
+  for(let i=0;i<netByPlayer.length;i++){
+    const amt = Math.round(netByPlayer[i]*100)/100;
+    if(amt < -0.009) debtors.push({i, owe: -amt});
+    else if(amt > 0.009) creditors.push({i, due: amt});
+  }
+
+  const pays = [];
+  let d=0, c=0;
+  while(d < debtors.length && c < creditors.length){
+    const pay = Math.min(debtors[d].owe, creditors[c].due);
+    const amt = Math.round(pay*100)/100;
+    if(amt > 0){
+      pays.push({from: debtors[d].i, to: creditors[c].i, amt});
+      debtors[d].owe = Math.round((debtors[d].owe - amt)*100)/100;
+      creditors[c].due = Math.round((creditors[c].due - amt)*100)/100;
+    }
+    if(debtors[d].owe <= 0.009) d++;
+    if(creditors[c].due <= 0.009) c++;
+  }
+  return pays;
+}
+
+/*** Summary ***/
+function renderSummary(){
+  const { skinsByPlayer, skinMinNetByHole, skinTiedPlayersByHole, junkDotsByPlayer, matchWinners, point, thirty, twoLow } = recompute();
+  hideBars();
+  const N = state.playerCount;
+
+  function totalsForPlayer(i){
+    let outG=0,inG=0;
+    for(let h=0;h<18;h++){
+      const g = grossAt(h,i);
+      if(h<9) outG += g; else inG += g;
+    }
+    const totG = outG + inG;
+    const netTotal = totG - Number(state.players[i].hcp || 0);
+    return { outG, inG, totG, netTotal };
+  }
+
+  const junkNet = state.games.junk ? computeJunkNet(junkDotsByPlayer).map(x=>Math.round(x*100)/100) : Array(N).fill(0);
+
+  const matchData = canUseMatches()
+    ? computeMatchWinnings(matchWinners)
+    : { playerNet:Array(N).fill(0), segmentResults:{seg1:null,seg2:null,seg3:null} };
+
+  const matchWon = matchData.playerNet;
+  const pointNet = canUsePointGame() ? computePointNet(point.pointsByPlayer) : Array(N).fill(0);
+  const thirtyNet = canUseThirtyGame() ? computeThirtyNet(thirty.pointsByPlayer) : Array(N).fill(0);
+
+  const settleNet = Array(N).fill(0).map((_,i)=>
+    Math.round((
+      (canUseMatches() ? matchWon[i] : (state.games.junk ? junkNet[i] : 0)) +
+      pointNet[i] +
+      thirtyNet[i]
+    ) * 100) / 100
+  );
+
+  const payments = buildPayments(settleNet);
+
+  const moneyRows = state.players.map((p,i)=>{
+    const sJ = (!canUseMatches() && state.games.junk) ? (junkNet[i] || 0) : 0;
+    const sP = pointNet[i] || 0;
+    const s30 = thirtyNet[i] || 0;
+    const sS = settleNet[i] || 0;
+    const sMW = matchWon[i] || 0;
+    const sign = (n)=> n>0 ? "+" : "";
+    return `
+      <tr>
+        <td><b>${p.name}</b></td>
+        ${(!canUseMatches() && state.games.junk) ? `<td class="mono">${sign(sJ)}$${sJ}</td>` : ``}
+        ${canUsePointGame() ? `<td class="mono">${sign(sP)}$${sP}</td>` : ``}
+        ${canUseThirtyGame() ? `<td class="mono">${sign(s30)}$${s30}</td>` : ``}
+        ${(canUseMatches() || state.games.junk || canUsePointGame() || canUseThirtyGame()) ? `<td class="mono"><b>${sign(sS)}$${sS}</b></td>` : ``}
+        ${canUseMatches() ? `<td class="mono"><b>${sign(sMW)}$${sMW}</b></td>` : ``}
+      </tr>
+    `;
+  }).join("");
+
+  const paymentRows = payments.length ? payments.map(x=>{
+    return `<div class="settleRow"><div><b>${state.players[x.from].name}</b> pays <b>${state.players[x.to].name}</b></div><div class="mono"><b>$${x.amt.toFixed(2)}</b></div></div>`;
+  }).join("") : `<div class="tiny">No payments needed (everyone is even).</div>`;
+
+  let gamesLine = [];
+  if(state.games.skins) gamesLine.push("Skins");
+  if(state.games.junk) gamesLine.push("Junk");
+  if(canUseMatches()) gamesLine.push("Matches + Team Junk");
+  if(canUsePointGame()) gamesLine.push("Point Game");
+  if(canUseThirtyGame()) gamesLine.push("30 Point Game");
+  if(canUseTwoLow()) gamesLine.push("Two-Low Net");
+
+  let settlementParts = [];
+  if(canUseMatches()) settlementParts.push("Matches + team junk");
+  else if(state.games.junk) settlementParts.push("Junk");
+  if(canUsePointGame()) settlementParts.push("Point");
+  if(canUseThirtyGame()) settlementParts.push("30pt");
+
+  let html = `
+    <div class="card">
+      <div class="topbar">
+        <div class="title">Final Scorecard</div>
+        <div class="pill">${state.playerCount} Players</div>
+      </div>
+      <div class="divider"></div>
+      <div class="row" style="gap:10px;">
+        <button class="ghost" onclick="renderHole()">Back to Round</button>
+        <button class="ghost" onclick="startChoosePlayers()">New Round</button>
+      </div>
+      <div class="tiny">
+        Games: ${gamesLine.join(" • ") || "—"}
+        <br>Strokes: <b>${modeLabel()}</b>
+        ${canUsePointGame() ? `<br>Point Game bet: <b>$${Number(state.pointBet||0)}</b>` : ``}
+        ${canUseThirtyGame() ? `<br>30 Point payouts: 1st $${Number(state.thirtyWin||0)} (paid by 5th) • 2nd $${Number(state.thirtySecond||0)} (paid by 4th)` : ``}
+        ${canUseTwoLow() ? `<br>Two-Low Net to Par: <b>${formatSigned(twoLow.finalRel)}</b>` : ``}
+      </div>
+    </div>
+
+    <div class="card">
+      <table class="summaryTable">
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>HCP</th>
+            <th>OUT Gross</th>
+            <th>IN Gross</th>
+            <th>Total Gross</th>
+            <th>Total Net</th>
+            ${state.games.skins ? `<th>Skins</th>` : ``}
+            ${state.games.junk ? `<th>Junk dots</th>` : ``}
+            ${canUsePointGame() ? `<th>Points</th>` : ``}
+            ${canUseThirtyGame() ? `<th>30Pts</th>` : ``}
+          </tr>
+        </thead>
+        <tbody>
+  `;
+
+  for(let i=0;i<N;i++){
+    const t = totalsForPlayer(i);
+    html += `
+      <tr>
+        <td><b>${state.players[i].name}</b></td>
+        <td>${state.players[i].hcp}</td>
+        <td>${t.outG}</td>
+        <td>${t.inG}</td>
+        <td><b>${t.totG}</b></td>
+        <td><b>${t.netTotal}</b></td>
+        ${state.games.skins ? `<td>${skinsByPlayer[i]}</td>` : ``}
+        ${state.games.junk ? `<td>${junkDotsByPlayer[i]}</td>` : ``}
+        ${canUsePointGame() ? `<td><b>${point.pointsByPlayer[i]}</b></td>` : ``}
+        ${canUseThirtyGame() ? `<td><b>${formatPts(thirty.pointsByPlayer[i])}</b></td>` : ``}
+      </tr>
+    `;
+  }
+
+  html += `
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  if(canUseTwoLow()){
+    html += `
+      <div class="card">
+        <div class="topbar">
+          <div class="title">Two-Low Net to Par</div>
+          <div class="pill">Running total</div>
+        </div>
+        <div class="divider"></div>
+        <div class="tiny">
+          Final: <b>${formatSigned(twoLow.finalRel)}</b> (sum of each hole’s two-low net vs 2×par)
+        </div>
+      </div>
+    `;
+  }
+
+  if(state.games.skins){
+    html += `
+      <div class="card">
+        <div class="topbar">
+          <div class="title">Skins Results (All Holes)</div>
+          <div class="pill">Net + Winner/Tie</div>
+        </div>
+        <div class="divider"></div>
+        <ol class="list">
+    `;
+    for(let h=0; h<18; h++){
+      const minNet = skinMinNetByHole[h];
+      const tied = skinTiedPlayersByHole[h] || [];
+      const who = tied.map(i => state.players[i].name).join(", ");
+      if(tied.length === 1){
+        html += `<li><b>Hole ${h+1}</b>: Net <b>${minNet}</b> — <span class="tag win">WON</span> ${who}</li>`;
+      }else{
+        html += `<li><b>Hole ${h+1}</b>: Net <b>${minNet}</b> — <span class="tag">TIED</span> ${who}</li>`;
+      }
+    }
+    html += `</ol></div>`;
+  }
+
+  if(canUseMatches()){
+    const segs = ["seg1","seg2","seg3"];
+    html += `
+      <div class="card">
+        <div class="topbar">
+          <div class="title">6-Hole Match Results</div>
+          <div class="pill">Match + Team Net Junk</div>
+        </div>
+        <div class="divider"></div>
+    `;
+
+    segs.forEach(segKey=>{
+      const seg = matchData.segmentResults[segKey];
+      if(!seg) return;
+
+      const aNames = seg.teamA.map(i=>state.players[i].name).join("
